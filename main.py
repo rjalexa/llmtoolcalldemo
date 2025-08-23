@@ -1,64 +1,17 @@
 import requests
 import json
-from datetime import datetime
 import os
-import re
-
-
-# Agent function to get current time
-def get_current_time():
-    """Agent tool that returns current time information"""
-    now = datetime.now()
-    return {
-        "current_time": now.strftime("%Y-%m-%d %H:%M:%S"),
-        "timezone": "Local Time",
-        "day_of_week": now.strftime("%A"),
-        "timestamp": int(now.timestamp()),
-    }
-
-
-# Agent function to perform basic math calculations
-def calculate_math(expression):
-    """
-    Agent tool that performs basic math calculations.
-    ONLY use this when the user explicitly asks for mathematical calculations.
-    Supports basic operations: +, -, *, /, and parentheses.
-    Returns the result of the calculation or an error message.
-    """
-    try:
-        # Remove whitespace
-        expression = expression.replace(" ", "")
-
-        # Validate expression contains only allowed characters
-        if not re.match(r"^[0-9+\-*/().]+$", expression):
-            return {
-                "error": "Invalid characters in expression. Only numbers and +,-,*,/,() allowed.",
-                "expression": expression,
-            }
-
-        # Check for division by zero
-        if re.search(r"/0(?!\d)", expression):
-            return {
-                "error": "Division by zero is not allowed",
-                "expression": expression,
-            }
-
-        # Evaluate the expression
-        result = eval(expression)
-
-        return {"expression": expression, "result": result, "status": "success"}
-    except ZeroDivisionError:
-        return {"error": "Division by zero is not allowed", "expression": expression}
-    except Exception as e:
-        return {
-            "error": f"Invalid mathematical expression: {str(e)}",
-            "expression": expression,
-        }
+from typing import List, Dict, Any, Optional
+from tools.time_tool import get_current_time, get_time_tool_definition
+from tools.math_tool import calculate_math, get_math_tool_definition
 
 
 def call_openrouter_with_tools(
-    user_message, api_key, model="anthropic/claude-3-5-sonnet", max_iterations=5
-):
+    user_message: str,
+    api_key: str,
+    model: str = "anthropic/claude-3-5-sonnet",
+    max_iterations: int = 5
+) -> str:
     """
     Call OpenRouter API with tool calling capability
     Now supports multiple tool calls in sequence
@@ -69,37 +22,14 @@ def call_openrouter_with_tools(
 
     # Define the tools
     tools = [
-        {
-            "type": "function",
-            "function": {
-                "name": "get_current_time",
-                "description": "Get the current time and date. ONLY use this when the user explicitly asks for the current time, what time it is right now, or needs to know the current time to make a decision about timing.",
-                "parameters": {"type": "object", "properties": {}, "required": []},
-            },
-        },
-        {
-            "type": "function",
-            "function": {
-                "name": "calculate_math",
-                "description": "Perform basic mathematical calculations. ONLY use this when the user explicitly asks for mathematical operations like addition, subtraction, multiplication, division, or to calculate a specific numerical expression. Do NOT use for general math concepts or word problems that don't require direct calculation.",
-                "parameters": {
-                    "type": "object",
-                    "properties": {
-                        "expression": {
-                            "type": "string",
-                            "description": "The mathematical expression to calculate (e.g., '2+2', '15*3', '(10+5)/3')",
-                        }
-                    },
-                    "required": ["expression"],
-                },
-            },
-        },
+        get_time_tool_definition(),
+        get_math_tool_definition(),
     ]
 
     print(f"🤖 User: {user_message}")
 
     # Initialize messages
-    messages = [
+    messages: List[Dict[str, Any]] = [
         {
             "role": "system",
             "content": "You are a helpful assistant. Only use tools when they are truly necessary to answer the user's question. Do not use tools for general knowledge questions that don't require real-time information. When a question has multiple parts that require different tools, use all necessary tools to provide a complete answer.",
@@ -115,7 +45,7 @@ def call_openrouter_with_tools(
         iteration += 1
 
         # Prepare payload
-        payload = {
+        payload: Dict[str, Any] = {
             "model": model,
             "messages": messages,
             "tools": tools,
@@ -201,9 +131,9 @@ def call_openrouter_with_tools(
     return "Maximum iterations reached while processing tool calls"
 
 
-def main():
+def main() -> None:
     # You need to set your OpenRouter API key
-    api_key = os.getenv("OPENROUTER_API_KEY")
+    api_key: Optional[str] = os.getenv("OPENROUTER_API_KEY")
 
     if not api_key:
         print("❌ Please set OPENROUTER_API_KEY environment variable")
@@ -211,7 +141,7 @@ def main():
         return
 
     # Test different types of questions to demonstrate tool selection
-    test_questions = [
+    test_questions: List[str] = [
         "Is it afternoon yet?",  # Should use time tool
         "Calculate 25% of 800",  # Should use math tool
         "Is there anything faster than the speed of light?",  # Should NOT use any tool
