@@ -19,7 +19,30 @@ def get_time_tool_definition() -> Dict[str, Union[str, Dict]]:
         "type": "function",
         "function": {
             "name": "get_current_time",
-            "description": "Get the current time and date. ONLY use this when the user explicitly asks for the current time, what time it is right now, or needs to know the current time to make a decision about timing.",
+            "description": """Get current date and time information for the user's local timezone.
+            
+WHEN TO USE:
+- User asks for current time: "What time is it?", "What's the time right now?"
+- User needs current date: "What day is it today?", "What's today's date?"
+- User needs time for decision-making: "Am I late for my 3pm meeting?", "Should I eat lunch now?"
+- User asks about day of week: "What day of the week is it?"
+- User needs timestamp for calculations or logging purposes
+
+DO NOT USE FOR:
+- Time in other timezones: "What time is it in Tokyo?"
+- Historical time questions: "What time was it 2 hours ago?"
+- Future time calculations: "What time will it be in 3 hours?"
+- Time format conversions that don't need current time
+- General time-related questions: "How many minutes in an hour?"
+- Scheduling questions that don't require knowing current time
+
+RETURNS:
+- current_time: Human-readable datetime in YYYY-MM-DD HH:MM:SS format
+- timezone: String indicating "Local Time" (system timezone)
+- day_of_week: Full day name (e.g., "Monday", "Tuesday")
+- timestamp: Unix epoch seconds (integer) for calculations
+
+Use 'current_time' for displaying to users in conversational responses. Use 'day_of_week' when user asks about the day. Use 'timestamp' for any time-based calculations or comparisons.""",
             "parameters": {"type": "object", "properties": {}, "required": []},
         },
     }

@@ -46,7 +46,34 @@ def get_math_tool_definition() -> Dict[str, Union[str, Dict]]:
         "type": "function",
         "function": {
             "name": "calculate_math",
-            "description": "Perform basic mathematical calculations. ONLY use this when the user explicitly asks for mathematical operations like addition, subtraction, multiplication, division, or to calculate a specific numerical expression. Do NOT use for general math concepts or word problems that don't require direct calculation.",
+            "description": """Perform basic mathematical calculations with support for standard arithmetic operations.
+            
+WHEN TO USE:
+- User asks for direct calculations: "What is 25 * 4?", "Calculate 100 / 3", "What's 2 + 2?"
+- User needs to evaluate mathematical expressions: "Solve (15 + 5) * 2", "Calculate 10% of 200"
+- User requests computation of formulas: "What's the result of 3.14 * 5^2?"
+- User needs numerical results for decision-making: "If I buy 3 items at $15 each, what's the total?"
+
+DO NOT USE FOR:
+- General math concepts or theory questions: "What is calculus?"
+- Word problems that require interpretation: "If a train travels at 60mph..."
+- Math homework explanations that don't need actual computation
+- Questions about mathematical methods or approaches
+- Unit conversions (unless purely numerical)
+
+SUPPORTED OPERATIONS:
+- Basic arithmetic: +, -, *, /
+- Parentheses for order of operations: ()
+- Decimal numbers: 3.14, 0.5, etc.
+- Negative numbers: -5, -3.2
+
+RETURNS:
+- expression: The mathematical expression that was evaluated
+- result: The numerical result (float or int)
+- status: "success" when calculation succeeds
+- error: Error message when calculation fails (division by zero, invalid syntax, etc.)
+
+Use 'result' field for displaying the answer to users. Check 'error' field first to handle calculation failures gracefully.""",
             "parameters": {
                 "type": "object",
                 "properties": {
